@@ -38,10 +38,18 @@ jobs:
         # would catch it. The other three are allowed only to keep the log clean: without them
         # pnpm prints "Ignored build scripts: core-js-pure, dtrace-provider, protobufjs", and
         # `pnpm dlx` has no flag that declines a build quietly.
+        #
+        # Without --no-global, a file named on the command line is checked as the configuration of a
+        # self-hosted Renovate, which accepts options that a repository can't set.
+        #
+        # pnpm still reports deprecated packages. They are dependencies of Renovate itself (the same
+        # in 45.61.0) and go away once it updates bunyan, cacache, global-agent and
+        # google-auth-library.
         run: >-
           pnpm dlx --allow-build=re2 --allow-build=core-js-pure
           --allow-build=dtrace-provider --allow-build=protobufjs
-          --package renovate@45.51.4 renovate-config-validator --strict renovate.json
+          --package renovate@45.51.4 renovate-config-validator --strict --no-global
+          renovate.json
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
